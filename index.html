@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Hexagon Rhythm</title>
+    <title>Neon Hexagon Rhythm - Pro Setup</title>
     <style>
         * {
             box-sizing: border-box;
@@ -41,7 +41,7 @@
             z-index: 1;
         }
 
-        /* UI Overlay */
+        /* UI Overlay UI Layer */
         .ui-layer {
             position: absolute;
             z-index: 10;
@@ -64,29 +64,31 @@
             font-family: monospace;
         }
 
-        /* Start / Game Over Screen */
+        /* General Screen Style */
         .screen {
-            background: rgba(5, 5, 8, 0.85);
+            background: rgba(5, 5, 8, 0.9);
             border: 2px solid #ff0055;
-            box-shadow: 0 0 20px #ff0055, inset 0 0 15px rgba(255, 0, 85, 0.3);
-            border-radius: 12px;
-            padding: 40px;
+            box-shadow: 0 0 20px #ff0055, inset 0 0 15px rgba(255, 0, 85, 0.2);
+            border-radius: 16px;
+            padding: 35px;
             text-align: center;
             pointer-events: auto;
-            max-width: 400px;
+            max-width: 420px;
             width: 90%;
-            backdrop-filter: blur(8px);
-            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute;
         }
 
         .screen.hide {
             opacity: 0;
-            transform: scale(0.9);
+            transform: scale(0.85);
             pointer-events: none;
+            z-index: -1;
         }
 
         h1 {
-            font-size: 2.5rem;
+            font-size: 2.3rem;
             margin-bottom: 10px;
             color: #ff0055;
             text-shadow: 0 0 10px #ff0055;
@@ -96,24 +98,27 @@
 
         p {
             color: #00f3ff;
-            text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
-            margin-bottom: 25px;
-            font-size: 1rem;
+            text-shadow: 0 0 5px rgba(0, 243, 255, 0.4);
+            margin-bottom: 20px;
+            font-size: 0.95rem;
         }
 
+        /* Buttons & Controls */
         .btn {
             background: transparent;
             color: #fff;
             border: 2px solid #00f3ff;
-            padding: 12px 30px;
-            font-size: 1.1rem;
+            padding: 12px 28px;
+            font-size: 1rem;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 1px;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
             transition: all 0.2s ease;
+            width: 100%;
+            margin-bottom: 12px;
         }
 
         .btn:hover {
@@ -122,31 +127,119 @@
             box-shadow: 0 0 20px #00f3ff, 0 0 40px #00f3ff;
         }
 
-        #gameOverScreen {
-            position: absolute;
-            border-color: #00f3ff;
-            box-shadow: 0 0 20px #00f3ff, inset 0 0 15px rgba(0, 243, 255, 0.3);
+        .btn-secondary {
+            border-color: #a100ff;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(161, 0, 255, 0.2);
         }
 
-        #gameOverScreen h1 {
-            color: #00f3ff;
-            text-shadow: 0 0 10px #00f3ff;
+        .btn-secondary:hover {
+            background: #a100ff;
+            color: #fff;
+            box-shadow: 0 0 20px #a100ff, 0 0 40px #a100ff;
         }
 
-        #gameOverScreen .btn {
-            border-color: #ff0055;
+        /* Settings Grid Layout */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            text-align: left;
         }
 
-        #gameOverScreen .btn:hover {
+        .setting-label {
+            font-weight: bold;
+            color: #fff;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Difficulty Selector Custom Pill Buttons */
+        .diff-selector {
+            display: flex;
+            gap: 5px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .diff-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #444;
+            color: #aaa;
+            padding: 8px 0;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .diff-btn.active[data-diff="easy"] {
+            background: #00ff66;
+            color: #050508;
+            border-color: #00ff66;
+            box-shadow: 0 0 15px #00ff66;
+        }
+
+        .diff-btn.active[data-diff="medium"] {
+            background: #ffaa00;
+            color: #050508;
+            border-color: #ffaa00;
+            box-shadow: 0 0 15px #ffaa00;
+        }
+
+        .diff-btn.active[data-diff="hard"] {
             background: #ff0055;
             color: #fff;
-            box-shadow: 0 0 20px #ff0055, 0 0 40px #ff0055;
+            border-color: #ff0055;
+            box-shadow: 0 0 15px #ff0055;
         }
-        
-        .high-score {
-            font-size: 0.9rem;
-            color: #aaa;
-            margin-top: 15px;
+
+        /* Toggle Switches */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .3s;
+            border-radius: 34px;
+            border: 1px solid #555;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: #00f3ff; box-shadow: 0 0 10px #00f3ff;}
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        #gameOverScreen {
+            border-color: #00f3ff;
+            box-shadow: 0 0 20px #00f3ff, inset 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+        #gameOverScreen h1 { color: #00f3ff; text-shadow: 0 0 10px #00f3ff;}
+
+        .footer-text {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
         }
     </style>
 </head>
@@ -160,15 +253,48 @@
 
             <div id="startScreen" class="screen">
                 <h1>Hexa Rhythm</h1>
-                <p>Avoid the collapsing walls.<br>Stay in the gaps!</p>
+                <p>Survive the collapsing neon geometry</p>
                 <button class="btn" id="startBtn">START GAME</button>
-                <div class="high-score">Controls: A/D or Left/Right Arrows</div>
+                <button class="btn btn-secondary" id="openSettingsBtn">SETTINGS / SETUP</button>
+                <div class="footer-text">Controls: A/D or Left/Right Arrows</div>
+            </div>
+
+            <div id="settingsScreen" class="screen hide">
+                <h1>GAME SETUP</h1>
+                <p style="color: #a100ff;">Configure your rhythm session</p>
+
+                <div class="setting-label" style="margin-bottom: 8px;">SELECT DIFFICULTY:</div>
+                <div class="diff-selector">
+                    <button class="diff-btn" data-diff="easy">EASY</button>
+                    <button class="diff-btn active" data-diff="medium">MEDIUM</button>
+                    <button class="diff-btn" data-diff="hard">HARD</button>
+                </div>
+
+                <div class="setting-row">
+                    <span class="setting-label">VIBRATION FX</span>
+                    <label class="switch">
+                        <input type="checkbox" id="vibrateToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <span class="setting-label">BEAT PULSE SYSTEM</span>
+                    <label class="switch">
+                        <input type="checkbox" id="pulseToggle" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button class="btn" id="saveSettingsBtn" style="border-color: #ff0055; margin-top: 10px;">SAVE & BACK</button>
             </div>
 
             <div id="gameOverScreen" class="screen hide">
                 <h1>GAME OVER</h1>
                 <p id="finalScore">You survived: 0.00s</p>
+                <p id="diffBadge" style="font-size: 0.85rem; font-weight: bold;"></p>
                 <button class="btn" id="restartBtn">TRY AGAIN</button>
+                <button class="btn btn-secondary" id="backToMenuBtn">MAIN MENU</button>
             </div>
         </div>
     </div>
@@ -176,47 +302,60 @@
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
+        
+        // Screens UI
         const startScreen = document.getElementById('startScreen');
+        const settingsScreen = document.getElementById('settingsScreen');
         const gameOverScreen = document.getElementById('gameOverScreen');
         const scoreBoard = document.getElementById('scoreBoard');
+        
+        // Dynamic labels & triggers
         const finalScore = document.getElementById('finalScore');
+        const diffBadge = document.getElementById('diffBadge');
+        
+        // Buttons
         const startBtn = document.getElementById('startBtn');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
         const restartBtn = document.getElementById('restartBtn');
+        const backToMenuBtn = document.getElementById('backToMenuBtn');
 
-        // Game State Variables
-        let gameState = 'START'; // START, PLAYING, GAMEOVER
+        // Settings States
+        let currentDifficulty = 'medium'; // easy, medium, hard
+        let vibrationEnabled = true;
+        let pulseEnabled = true;
+
+        // Game Configuration Matrix based on difficulty
+        const difficultyConfig = {
+            easy: { baseSpeed: 1.8, spawnInterval: 110, rotationBase: 0.003, gaps: 2 },
+            medium: { baseSpeed: 2.6, spawnInterval: 85, rotationBase: 0.006, gaps: 1 },
+            hard: { baseSpeed: 3.8, spawnInterval: 60, rotationBase: 0.012, gaps: 1 }
+        };
+
+        // Standard Gameplay State Variables
+        let gameState = 'START'; 
         let score = 0;
         let startTime = 0;
         let keys = {};
-        
-        // Aesthetic & Motion Variables
         let globalRotation = 0;
-        let rotationSpeed = 0.005;
+        let rotationSpeed = 0.006;
         let pulseScale = 1;
-        let pulseDirection = 1;
         let beatTimer = 0;
 
-        // Player Config
+        // Player specs
         const player = {
-            angle: 0, // In radians
-            distance: 45, // Distance from center
+            angle: 0,
+            distance: 45,
             size: 8,
-            speed: 0.07, // Rotation speed
-            color: '#fff'
+            speed: 0.075 
         };
 
-        // Obstacles & Particles Arrays
         let walls = [];
         let particles = [];
-        
-        // Tuning parameters
-        const centerHexRadius = 30;
         let wallSpawnTimer = 0;
-        let wallSpawnInterval = 90; // Frames between spawns
-        let baseWallSpeed = 2.5;
         let gameSpeedFactor = 1;
+        const centerHexRadius = 30;
 
-        // Resize Canvas
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -224,11 +363,10 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        // Keyboard Inputs
         window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
         window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-        // Helper: Draw Regular Polygon
+        // Draw regular polygons helper
         function drawPolygon(x, y, radius, sides, rotateAngle, strokeColor, fillColor, lineWidth = 2) {
             ctx.beginPath();
             for (let i = 0; i < sides; i++) {
@@ -239,37 +377,25 @@
                 else ctx.lineTo(px, py);
             }
             ctx.closePath();
-            if (fillColor) {
-                ctx.fillStyle = fillColor;
-                ctx.fill();
-            }
-            if (strokeColor) {
-                ctx.strokeStyle = strokeColor;
-                ctx.lineWidth = lineWidth;
-                ctx.stroke();
-            }
+            if (fillColor) { ctx.fillStyle = fillColor; ctx.fill(); }
+            if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = lineWidth; ctx.stroke(); }
         }
 
         // Particle Class
         class Particle {
             constructor(x, y, color) {
-                this.x = x;
-                this.y = y;
-                this.vx = (Math.random() - 0.5) * 8;
-                this.vy = (Math.random() - 0.5) * 8;
+                this.x = x; this.y = y;
+                this.vx = (Math.random() - 0.5) * 9;
+                this.vy = (Math.random() - 0.5) * 9;
                 this.radius = Math.random() * 3 + 2;
                 this.alpha = 1;
                 this.color = color;
             }
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-                this.alpha -= 0.02;
-            }
+            update() { this.x += this.vx; this.y += this.vy; this.alpha -= 0.025; }
             draw() {
                 ctx.save();
                 ctx.globalAlpha = this.alpha;
-                ctx.shadowBlur = 10;
+                ctx.shadowBlur = 8;
                 ctx.shadowColor = this.color;
                 ctx.fillStyle = this.color;
                 ctx.beginPath();
@@ -279,35 +405,32 @@
             }
         }
 
-        // Wall Class
+        // Wall Component Class
         class Wall {
-            constructor(targetSide, distance = Math.max(canvas.width, canvas.height) * 0.8) {
-                this.targetSide = targetSide; // 0 to 5 for hexagon sides
-                this.distance = distance;     // Distance from center
-                this.thickness = 20;
+            constructor(targetSide, distance = Math.max(canvas.width, canvas.height) * 0.75) {
+                this.targetSide = targetSide; 
+                this.distance = distance;     
+                this.thickness = 22;
                 this.color = Math.random() > 0.5 ? '#ff0055' : '#00f3ff';
             }
-
             update() {
-                this.distance -= baseWallSpeed * gameSpeedFactor;
+                let cfg = difficultyConfig[currentDifficulty];
+                this.distance -= cfg.baseSpeed * gameSpeedFactor;
             }
-
             draw(centerX, centerY) {
                 ctx.save();
                 ctx.translate(centerX, centerY);
                 ctx.rotate(globalRotation);
 
-                // Calculate angles for the specific side
                 let angle1 = (this.targetSide * 2 * Math.PI / 6);
                 let angle2 = ((this.targetSide + 1) * 2 * Math.PI / 6);
-
                 let rInner = this.distance;
                 let rOuter = this.distance + this.thickness;
 
                 ctx.shadowBlur = 15;
                 ctx.shadowColor = this.color;
                 ctx.strokeStyle = this.color;
-                ctx.fillStyle = this.color + '22'; // Translucent fill
+                ctx.fillStyle = this.color + '18'; 
                 ctx.lineWidth = 3;
 
                 ctx.beginPath();
@@ -318,20 +441,14 @@
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
-
                 ctx.restore();
             }
-
             collidesWithPlayer(playerAngle, playerDist) {
-                // Adjust player angle relative to global rotation
                 let relativeAngle = (playerAngle - globalRotation) % (Math.PI * 2);
                 if (relativeAngle < 0) relativeAngle += Math.PI * 2;
-
-                // Find which side the player is currently on
                 let playerSide = Math.floor(relativeAngle / (Math.PI / 3)) % 6;
 
                 if (playerSide === this.targetSide) {
-                    // Check if wall is touching the player distance
                     if (playerDist >= this.distance && playerDist <= (this.distance + this.thickness)) {
                         return true;
                     }
@@ -340,134 +457,135 @@
             }
         }
 
-        // Spawn logic for creating clean gaps
-        function spawnWallPattern() {
-            let patternType = Math.floor(Math.random() * 3);
-            let excludedSide = Math.floor(Math.random() * 6);
+        // Logic patterns generator
+        function spawnPattern() {
+            let cfg = difficultyConfig[currentDifficulty];
+            let excludedSides = [];
+            
+            // Determine structure gaps
+            while(excludedSides.length < cfg.gaps) {
+                let randSide = Math.floor(Math.random() * 6);
+                if(!excludedSides.includes(randSide)) excludedSides.push(randSide);
+            }
 
-            if (patternType === 0) {
-                // 5 walls, exactly 1 gap
-                for (let i = 0; i < 6; i++) {
-                    if (i !== excludedSide) walls.push(new Wall(i));
-                }
-            } else if (patternType === 1) {
-                // Alternating sides
-                let side1 = Math.floor(Math.random() * 3);
-                walls.push(new Wall(side1));
-                walls.push(new Wall(side1 + 3));
-            } else {
-                // Multi-gaps
-                for (let i = 0; i < 6; i++) {
-                    if (i !== excludedSide && i !== (excludedSide + 3) % 6) {
-                        walls.push(new Wall(i));
-                    }
+            for (let i = 0; i < 6; i++) {
+                if (!excludedSides.includes(i)) {
+                    walls.push(new Wall(i));
                 }
             }
         }
 
-        function createExplosion(x, y, color) {
-            for (let i = 0; i < 40; i++) {
-                particles.push(new Particle(x, y, color));
+        function triggerExplosion(x, y) {
+            for (let i = 0; i < 45; i++) {
+                particles.push(new Particle(x, y, '#ff0055'));
+                particles.push(new Particle(x, y, '#00f3ff'));
             }
         }
 
-        // Reset/Init Game
+        // Game State Core Switches
         function startGame() {
             gameState = 'PLAYING';
-            score = 0;
             startTime = Date.now();
             walls = [];
             particles = [];
             globalRotation = 0;
             gameSpeedFactor = 1;
             player.angle = 0;
-            
+            wallSpawnTimer = 0;
+
+            let cfg = difficultyConfig[currentDifficulty];
+            rotationSpeed = cfg.rotationBase;
+
             startScreen.classList.add('hide');
             gameOverScreen.classList.add('hide');
+            settingsScreen.classList.add('hide');
             scoreBoard.style.display = 'block';
         }
 
         function triggerGameOver() {
             gameState = 'GAMEOVER';
             let finalTime = ((Date.now() - startTime) / 1000).toFixed(2);
-            finalScore.innerText = `You survived: ${finalTime}s`;
             
-            // Center Hexagon blast effect
-            createExplosion(canvas.width / 2, canvas.height / 2, '#ff0055');
-            createExplosion(canvas.width / 2, canvas.height / 2, '#00f3ff');
+            // Device native vibration fallback
+            if (vibrationEnabled && navigator.vibrate) {
+                navigator.vibrate([200, 100, 200]);
+            }
+
+            triggerExplosion(canvas.width / 2, canvas.height / 2);
+
+            finalScore.innerText = `You survived: ${finalTime}s`;
+            diffBadge.innerText = `DIFFICULTY: ${currentDifficulty.toUpperCase()}`;
+            
+            // Dynamic theme update for badges
+            if(currentDifficulty === 'easy') diffBadge.style.color = '#00ff66';
+            else if(currentDifficulty === 'medium') diffBadge.style.color = '#ffaa00';
+            else diffBadge.style.color = '#ff0055';
 
             scoreBoard.style.display = 'none';
             gameOverScreen.classList.remove('hide');
         }
 
-        // --- MAIN GAME LOOP ---
+        // --- TICKER LOOP MAPPING ---
         function animate() {
             requestAnimationFrame(animate);
 
             let cx = canvas.width / 2;
             let cy = canvas.height / 2;
 
-            // 1. Background clearing with slight trail for motion blur
-            ctx.fillStyle = 'rgba(5, 5, 8, 0.3)';
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.25)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // 2. Rhythm Pulse & Camera Rotation Effect
+            // Audio Beat System Emulation
             beatTimer++;
-            if (beatTimer % 40 === 0) {
-                pulseScale = 1.08; // Pulse up
-                rotationSpeed = -rotationSpeed * 1.05; // Change rotation direction dynamically on beat
-                if(Math.abs(rotationSpeed) > 0.02) rotationSpeed = 0.008 * Math.sign(rotationSpeed);
+            let pulsePeriod = currentDifficulty === 'hard' ? 30 : 45;
+            
+            if (pulseEnabled && beatTimer % pulsePeriod === 0) {
+                pulseScale = currentDifficulty === 'hard' ? 1.12 : 1.07;
+                rotationSpeed = -rotationSpeed * 1.02; // Reverse rhythm direction
             } else {
-                pulseScale += (1 - pulseScale) * 0.1; // Smoothly return to normal scale
+                pulseScale += (1 - pulseScale) * 0.08;
             }
             globalRotation += rotationSpeed;
 
-            // 3. Draw Cyberpunk Ambient Background Grid
+            // Ambient background visual grids
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate(globalRotation * 0.3);
-            drawPolygon(0, 0, 300 * pulseScale, 6, 0, 'rgba(0, 243, 255, 0.03)', null, 1);
-            drawPolygon(0, 0, 500 * pulseScale, 6, 0, 'rgba(255, 0, 85, 0.02)', null, 1);
+            ctx.rotate(globalRotation * 0.25);
+            drawPolygon(0, 0, 280 * pulseScale, 6, 0, 'rgba(0, 243, 255, 0.03)', null, 1);
+            drawPolygon(0, 0, 480 * pulseScale, 6, 0, 'rgba(255, 0, 85, 0.02)', null, 1);
             ctx.restore();
 
             if (gameState === 'PLAYING') {
-                // Game Speed Increment over time
-                gameSpeedFactor = 1 + ((Date.now() - startTime) / 15000); 
+                // Acceleration scale over time
+                gameSpeedFactor = 1 + ((Date.now() - startTime) / 18000);
 
-                // Track Score
                 let currentSurvivalTime = ((Date.now() - startTime) / 1000).toFixed(2);
                 scoreBoard.innerText = `TIME: ${currentSurvivalTime}s`;
 
-                // Handle Input Controls
                 if (keys['a'] || keys['arrowleft']) player.angle -= player.speed;
                 if (keys['d'] || keys['arrowright']) player.angle += player.speed;
 
-                // Handle Spawning
+                let cfg = difficultyConfig[currentDifficulty];
                 wallSpawnTimer++;
-                if (wallSpawnTimer >= Math.max(45, wallSpawnInterval / gameSpeedFactor)) {
-                    spawnWallPattern();
+                if (wallSpawnTimer >= Math.max(30, cfg.spawnInterval / gameSpeedFactor)) {
+                    spawnPattern();
                     wallSpawnTimer = 0;
                 }
             }
 
-            // 4. Update and Render Walls
+            // Draw Obstacles
             for (let i = walls.length - 1; i >= 0; i--) {
                 let w = walls[i];
                 if (gameState === 'PLAYING') w.update();
                 w.draw(cx, cy);
 
-                // Collision Detection
                 if (gameState === 'PLAYING' && w.collidesWithPlayer(player.angle, player.distance)) {
                     triggerGameOver();
                 }
-
-                // Remove old center-collapsed walls
-                if (w.distance < centerHexRadius) {
-                    walls.splice(i, 1);
-                }
+                if (w.distance < centerHexRadius) walls.splice(i, 1);
             }
 
-            // 5. Draw Central Neon Hexagon Core
+            // Draw central geometric architecture
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(globalRotation);
@@ -476,18 +594,16 @@
             drawPolygon(0, 0, centerHexRadius * pulseScale, 6, 0, '#00f3ff', '#050508', 3);
             ctx.restore();
 
-            // 6. Draw Player Indicator (Trigonometric Position)
+            // Draw Neon Spaceship Vector
             if (gameState === 'PLAYING') {
                 let pX = cx + player.distance * Math.cos(player.angle);
                 let pY = cy + player.distance * Math.sin(player.angle);
 
                 ctx.save();
                 ctx.translate(pX, pY);
-                ctx.rotate(player.angle); // Align player orientation facing the center
+                ctx.rotate(player.angle);
                 ctx.shadowBlur = 15;
                 ctx.shadowColor = '#ff0055';
-                
-                // Triangle ship vector
                 ctx.fillStyle = '#ff0055';
                 ctx.beginPath();
                 ctx.moveTo(player.size * 1.5, 0);
@@ -498,7 +614,7 @@
                 ctx.restore();
             }
 
-            // 7. Render Particle Blasts
+            // Particles Process
             for (let i = particles.length - 1; i >= 0; i--) {
                 particles[i].update();
                 particles[i].draw();
@@ -506,11 +622,42 @@
             }
         }
 
-        // Event Listeners for Buttons
+        // --- INTERACTION LAYERS BINDING ---
+        
+        // Menu Triggers
+        openSettingsBtn.addEventListener('click', () => {
+            startScreen.classList.add('hide');
+            settingsScreen.classList.remove('hide');
+        });
+
+        saveSettingsBtn.addEventListener('click', () => {
+            // Apply switches config
+            vibrationEnabled = document.getElementById('vibrateToggle').checked;
+            pulseEnabled = document.getElementById('pulseToggle').checked;
+            
+            settingsScreen.classList.add('hide');
+            startScreen.classList.remove('hide');
+        });
+
+        backToMenuBtn.addEventListener('click', () => {
+            gameOverScreen.classList.add('hide');
+            startScreen.classList.remove('hide');
+        });
+
+        // Toggle Pill Buttons Selector for Difficulty Setup
+        const diffButtons = document.querySelectorAll('.diff-btn');
+        diffButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                diffButtons.forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentDifficulty = e.target.getAttribute('data-diff');
+            });
+        });
+
         startBtn.addEventListener('click', startGame);
         restartBtn.addEventListener('click', startGame);
 
-        // Start animation loop
+        // Run engine loop
         animate();
     </script>
 </body>
