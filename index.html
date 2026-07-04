@@ -3,17 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Hexagon Rhythm - Pro Setup</title>
+    <title>Neon Hexagon Rhythm - Ultra Pro Edition</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
-            background-color: #050508;
+            background-color: #030305;
             color: #fff;
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             overflow: hidden;
@@ -30,6 +31,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            background: radial-gradient(circle at center, #0a0a16 0%, #030305 100%);
         }
 
         canvas {
@@ -41,7 +43,7 @@
             z-index: 1;
         }
 
-        /* UI Overlay UI Layer */
+        /* UI Overlay Layer */
         .ui-layer {
             position: absolute;
             z-index: 10;
@@ -54,30 +56,85 @@
             height: 100%;
         }
 
-        #scoreBoard {
+        /* Top Bar Status Headers (Game Running HUD) */
+        .top-hud {
             position: absolute;
-            top: 30px;
-            font-size: 2rem;
-            font-weight: bold;
-            color: #00f3ff;
-            text-shadow: 0 0 10px #00f3ff, 0 0 20px #00f3ff;
-            font-family: monospace;
+            top: 25px;
+            left: 0;
+            width: 100%;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: auto;
+            z-index: 20;
         }
 
-        /* General Screen Style */
+        #scoreBoard {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #00f3ff;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6), 0 0 20px rgba(0, 243, 255, 0.3);
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 1px;
+        }
+
+        .hud-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .hud-btn {
+            background: rgba(5, 5, 10, 0.6);
+            border: 2px solid #00f3ff;
+            color: #00f3ff;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .hud-btn:hover {
+            background: #00f3ff;
+            color: #030305;
+            box-shadow: 0 0 15px #00f3ff, 0 0 25px #00f3ff;
+            transform: scale(1.05);
+        }
+
+        .hud-btn.danger-zone {
+            border-color: #ff0055;
+            color: #ff0055;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+        }
+
+        .hud-btn.danger-zone:hover {
+            background: #ff0055;
+            color: #fff;
+            box-shadow: 0 0 15px #ff0055, 0 0 25px #ff0055;
+        }
+
+        /* Screens Layout Styling */
         .screen {
-            background: rgba(5, 5, 8, 0.9);
+            background: rgba(6, 6, 12, 0.92);
             border: 2px solid #ff0055;
-            box-shadow: 0 0 20px #ff0055, inset 0 0 15px rgba(255, 0, 85, 0.2);
-            border-radius: 16px;
-            padding: 35px;
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.4), inset 0 0 20px rgba(255, 0, 85, 0.2);
+            border-radius: 20px;
+            padding: 40px;
             text-align: center;
             pointer-events: auto;
-            max-width: 420px;
+            max-width: 440px;
             width: 90%;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: absolute;
+            z-index: 30;
         }
 
         .screen.hide {
@@ -88,121 +145,123 @@
         }
 
         h1 {
-            font-size: 2.3rem;
-            margin-bottom: 10px;
+            font-size: 2.6rem;
+            margin-bottom: 8px;
             color: #ff0055;
-            text-shadow: 0 0 10px #ff0055;
+            text-shadow: 0 0 12px rgba(255, 0, 85, 0.7);
             text-transform: uppercase;
-            letter-spacing: 2px;
+            letter-spacing: 3px;
+            font-weight: 900;
         }
 
         p {
             color: #00f3ff;
-            text-shadow: 0 0 5px rgba(0, 243, 255, 0.4);
-            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(0, 243, 255, 0.3);
+            margin-bottom: 25px;
             font-size: 0.95rem;
+            letter-spacing: 0.5px;
         }
 
-        /* Buttons & Controls */
+        /* Glassmorphic Buttons */
         .btn {
-            background: transparent;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1), rgba(0, 243, 255, 0.02));
             color: #fff;
             border: 2px solid #00f3ff;
-            padding: 12px 28px;
-            font-size: 1rem;
+            padding: 14px 28px;
+            font-size: 1.05rem;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            border-radius: 8px;
+            letter-spacing: 1.5px;
+            border-radius: 10px;
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
-            transition: all 0.2s ease;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.15);
+            transition: all 0.25s ease;
             width: 100%;
-            margin-bottom: 12px;
+            margin-bottom: 15px;
         }
 
         .btn:hover {
             background: #00f3ff;
-            color: #050508;
-            box-shadow: 0 0 20px #00f3ff, 0 0 40px #00f3ff;
+            color: #030305;
+            box-shadow: 0 0 25px #00f3ff, 0 0 45px rgba(0, 243, 255, 0.5);
+            transform: translateY(-2px);
         }
 
         .btn-secondary {
-            border-color: #a100ff;
-            color: #fff;
-            box-shadow: 0 0 10px rgba(161, 0, 255, 0.2);
+            border-color: #b100ff;
+            background: linear-gradient(135deg, rgba(177, 0, 255, 0.1), rgba(177, 0, 255, 0.02));
+            box-shadow: 0 0 15px rgba(177, 0, 255, 0.15);
         }
 
         .btn-secondary:hover {
-            background: #a100ff;
+            background: #b100ff;
             color: #fff;
-            box-shadow: 0 0 20px #a100ff, 0 0 40px #a100ff;
+            box-shadow: 0 0 25px #b100ff, 0 0 45px rgba(177, 0, 255, 0.5);
         }
 
-        /* Settings Grid Layout */
+        /* Setup Configurations */
         .setting-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
             text-align: left;
         }
 
         .setting-label {
             font-weight: bold;
-            color: #fff;
-            font-size: 1rem;
+            color: #efefef;
+            font-size: 0.95rem;
             letter-spacing: 0.5px;
         }
 
-        /* Difficulty Selector Custom Pill Buttons */
         .diff-selector {
             display: flex;
-            gap: 5px;
+            gap: 8px;
             width: 100%;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         .diff-btn {
             flex: 1;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid #444;
-            color: #aaa;
-            padding: 8px 0;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid #333;
+            color: #888;
+            padding: 10px 0;
             font-size: 0.85rem;
             font-weight: bold;
             cursor: pointer;
-            border-radius: 6px;
-            transition: all 0.2s ease;
+            border-radius: 8px;
+            transition: all 0.25s ease;
         }
 
         .diff-btn.active[data-diff="easy"] {
-            background: #00ff66;
-            color: #050508;
+            background: rgba(0, 255, 102, 0.15);
+            color: #00ff66;
             border-color: #00ff66;
-            box-shadow: 0 0 15px #00ff66;
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.4);
         }
 
         .diff-btn.active[data-diff="medium"] {
-            background: #ffaa00;
-            color: #050508;
+            background: rgba(255, 170, 0, 0.15);
+            color: #ffaa00;
             border-color: #ffaa00;
-            box-shadow: 0 0 15px #ffaa00;
+            box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
         }
 
         .diff-btn.active[data-diff="hard"] {
-            background: #ff0055;
-            color: #fff;
+            background: rgba(255, 0, 85, 0.15);
+            color: #ff0055;
             border-color: #ff0055;
-            box-shadow: 0 0 15px #ff0055;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
         }
 
-        /* Toggle Switches */
+        /* Toggle switches design */
         .switch {
             position: relative;
             display: inline-block;
-            width: 50px;
-            height: 26px;
+            width: 52px;
+            height: 28px;
         }
 
         .switch input { opacity: 0; width: 0; height: 0; }
@@ -211,10 +270,10 @@
             position: absolute;
             cursor: pointer;
             top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #333;
-            transition: .3s;
+            background-color: #222;
+            transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
             border-radius: 34px;
-            border: 1px solid #555;
+            border: 2px solid #444;
         }
 
         .slider:before {
@@ -222,24 +281,50 @@
             content: "";
             height: 18px; width: 18px;
             left: 3px; bottom: 3px;
-            background-color: white;
-            transition: .3s;
+            background-color: #aaa;
+            transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
             border-radius: 50%;
         }
 
-        input:checked + .slider { background-color: #00f3ff; box-shadow: 0 0 10px #00f3ff;}
-        input:checked + .slider:before { transform: translateX(24px); }
+        input:checked + .slider {
+            background-color: rgba(0, 243, 255, 0.2);
+            border-color: #00f3ff;
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.4);
+        }
+        input:checked + .slider:before {
+            transform: translateX(24px);
+            background-color: #00f3ff;
+        }
 
         #gameOverScreen {
             border-color: #00f3ff;
-            box-shadow: 0 0 20px #00f3ff, inset 0 0 15px rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.4), inset 0 0 20px rgba(0, 243, 255, 0.2);
         }
-        #gameOverScreen h1 { color: #00f3ff; text-shadow: 0 0 10px #00f3ff;}
+        #gameOverScreen h1 { color: #00f3ff; text-shadow: 0 0 12px rgba(0, 243, 255, 0.7); }
 
-        .footer-text {
-            font-size: 0.8rem;
-            color: #666;
-            margin-top: 5px;
+        .footer-credits {
+            font-size: 0.75rem;
+            color: #555;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Blur overlay when game is paused or in-menu */
+        .blur-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 3, 5, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .blur-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
         }
     </style>
 </head>
@@ -247,21 +332,29 @@
 
     <div id="gameContainer">
         <canvas id="gameCanvas"></canvas>
+        <div id="blurOverlay" class="blur-overlay"></div>
+
+        <div class="top-hud" id="gameHud" style="display: none;">
+            <div id="scoreBoard">0.00s</div>
+            <div class="hud-actions">
+                <button class="hud-btn" id="pauseBtn" title="Pause Game">⏸</button>
+                <button class="hud-btn danger-zone" id="menuBtn" title="Main Menu">☰</button>
+            </div>
+        </div>
 
         <div class="ui-layer">
-            <div id="scoreBoard" style="display: none;">TIME: 0.00s</div>
-
+            
             <div id="startScreen" class="screen">
                 <h1>Hexa Rhythm</h1>
                 <p>Survive the collapsing neon geometry</p>
                 <button class="btn" id="startBtn">START GAME</button>
-                <button class="btn btn-secondary" id="openSettingsBtn">SETTINGS / SETUP</button>
-                <div class="footer-text">Controls: A/D or Left/Right Arrows</div>
+                <button class="btn btn-secondary" id="openSettingsBtn">GAME SETUP</button>
+                <div class="footer-credits">Controls: A/D or Left/Right Arrows</div>
             </div>
 
             <div id="settingsScreen" class="screen hide">
                 <h1>GAME SETUP</h1>
-                <p style="color: #a100ff;">Configure your rhythm session</p>
+                <p style="color: #b100ff;">Configure your premium rhythm session</p>
 
                 <div class="setting-label" style="margin-bottom: 8px;">SELECT DIFFICULTY:</div>
                 <div class="diff-selector">
@@ -289,10 +382,17 @@
                 <button class="btn" id="saveSettingsBtn" style="border-color: #ff0055; margin-top: 10px;">SAVE & BACK</button>
             </div>
 
+            <div id="pauseScreen" class="screen hide" style="border-color: #ffaa00; box-shadow: 0 0 25px rgba(255,170,0,0.4);">
+                <h1 style="color: #ffaa00; text-shadow: 0 0 12px rgba(255,170,0,0.7);">GAME PAUSED</h1>
+                <p style="color: #efefef;">Take a breath. Ready to jump back in?</p>
+                <button class="btn" id="resumeBtn" style="border-color: #ffaa00; color: #fff;">RESUME GAME</button>
+                <button class="btn btn-secondary" id="pauseHomeBtn">QUIT TO HOME</button>
+            </div>
+
             <div id="gameOverScreen" class="screen hide">
                 <h1>GAME OVER</h1>
                 <p id="finalScore">You survived: 0.00s</p>
-                <p id="diffBadge" style="font-size: 0.85rem; font-weight: bold;"></p>
+                <p id="diffBadge" style="font-size: 0.85rem; font-weight: bold; margin-bottom: 20px;"></p>
                 <button class="btn" id="restartBtn">TRY AGAIN</button>
                 <button class="btn btn-secondary" id="backToMenuBtn">MAIN MENU</button>
             </div>
@@ -303,46 +403,52 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         
-        // Screens UI
+        // UI Layers & Screens
         const startScreen = document.getElementById('startScreen');
         const settingsScreen = document.getElementById('settingsScreen');
+        const pauseScreen = document.getElementById('pauseScreen');
         const gameOverScreen = document.getElementById('gameOverScreen');
+        const gameHud = document.getElementById('gameHud');
         const scoreBoard = document.getElementById('scoreBoard');
+        const blurOverlay = document.getElementById('blurOverlay');
         
-        // Dynamic labels & triggers
+        // Labels & Indicators
         const finalScore = document.getElementById('finalScore');
         const diffBadge = document.getElementById('diffBadge');
         
-        // Buttons
+        // Interactive Buttons
         const startBtn = document.getElementById('startBtn');
         const openSettingsBtn = document.getElementById('openSettingsBtn');
         const saveSettingsBtn = document.getElementById('saveSettingsBtn');
         const restartBtn = document.getElementById('restartBtn');
         const backToMenuBtn = document.getElementById('backToMenuBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const pauseHomeBtn = document.getElementById('pauseHomeBtn');
 
-        // Settings States
-        let currentDifficulty = 'medium'; // easy, medium, hard
+        // Config States
+        let currentDifficulty = 'medium';
         let vibrationEnabled = true;
         let pulseEnabled = true;
 
-        // Game Configuration Matrix based on difficulty
         const difficultyConfig = {
-            easy: { baseSpeed: 1.8, spawnInterval: 110, rotationBase: 0.003, gaps: 2 },
-            medium: { baseSpeed: 2.6, spawnInterval: 85, rotationBase: 0.006, gaps: 1 },
-            hard: { baseSpeed: 3.8, spawnInterval: 60, rotationBase: 0.012, gaps: 1 }
+            easy: { baseSpeed: 1.6, spawnInterval: 115, rotationBase: 0.0035, gaps: 2 },
+            medium: { baseSpeed: 2.5, spawnInterval: 82, rotationBase: 0.0065, gaps: 1 },
+            hard: { baseSpeed: 3.8, spawnInterval: 58, rotationBase: 0.013, gaps: 1 }
         };
 
-        // Standard Gameplay State Variables
+        // Engine State Mapping
         let gameState = 'START'; 
-        let score = 0;
-        let startTime = 0;
+        let accumulatedTime = 0; 
+        let sessionStartTime = 0;
         let keys = {};
         let globalRotation = 0;
         let rotationSpeed = 0.006;
         let pulseScale = 1;
         let beatTimer = 0;
 
-        // Player specs
+        // Player Parameters
         const player = {
             angle: 0,
             distance: 45,
@@ -366,7 +472,6 @@
         window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
         window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-        // Draw regular polygons helper
         function drawPolygon(x, y, radius, sides, rotateAngle, strokeColor, fillColor, lineWidth = 2) {
             ctx.beginPath();
             for (let i = 0; i < sides; i++) {
@@ -381,7 +486,7 @@
             if (strokeColor) { ctx.strokeStyle = strokeColor; ctx.lineWidth = lineWidth; ctx.stroke(); }
         }
 
-        // Particle Class
+        // Particle System
         class Particle {
             constructor(x, y, color) {
                 this.x = x; this.y = y;
@@ -405,7 +510,7 @@
             }
         }
 
-        // Wall Component Class
+        // Geometric Walls
         class Wall {
             constructor(targetSide, distance = Math.max(canvas.width, canvas.height) * 0.75) {
                 this.targetSide = targetSide; 
@@ -431,7 +536,6 @@
                 ctx.shadowColor = this.color;
                 ctx.strokeStyle = this.color;
                 ctx.fillStyle = this.color + '18'; 
-                ctx.lineWidth = 3;
 
                 ctx.beginPath();
                 ctx.moveTo(rInner * Math.cos(angle1), rInner * Math.sin(angle1));
@@ -457,21 +561,15 @@
             }
         }
 
-        // Logic patterns generator
         function spawnPattern() {
             let cfg = difficultyConfig[currentDifficulty];
             let excludedSides = [];
-            
-            // Determine structure gaps
             while(excludedSides.length < cfg.gaps) {
                 let randSide = Math.floor(Math.random() * 6);
                 if(!excludedSides.includes(randSide)) excludedSides.push(randSide);
             }
-
             for (let i = 0; i < 6; i++) {
-                if (!excludedSides.includes(i)) {
-                    walls.push(new Wall(i));
-                }
+                if (!excludedSides.includes(i)) walls.push(new Wall(i));
             }
         }
 
@@ -482,10 +580,11 @@
             }
         }
 
-        // Game State Core Switches
+        // Game Loop Management Functions
         function startGame() {
             gameState = 'PLAYING';
-            startTime = Date.now();
+            sessionStartTime = Date.now();
+            accumulatedTime = 0;
             walls = [];
             particles = [];
             globalRotation = 0;
@@ -499,81 +598,109 @@
             startScreen.classList.add('hide');
             gameOverScreen.classList.add('hide');
             settingsScreen.classList.add('hide');
-            scoreBoard.style.display = 'block';
+            pauseScreen.classList.add('hide');
+            blurOverlay.classList.remove('show');
+            gameHud.style.display = 'flex';
+            pauseBtn.innerText = '⏸';
+        }
+
+        function togglePause() {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                accumulatedTime += Date.now() - sessionStartTime;
+                pauseScreen.classList.remove('hide');
+                blurOverlay.classList.add('show');
+                pauseBtn.innerText = '▶';
+            } else if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+                sessionStartTime = Date.now();
+                pauseScreen.classList.add('hide');
+                blurOverlay.classList.remove('show');
+                pauseBtn.innerText = '⏸';
+            }
+        }
+
+        function quitToHome() {
+            gameState = 'START';
+            gameHud.style.display = 'none';
+            pauseScreen.classList.add('hide');
+            gameOverScreen.classList.add('hide');
+            blurOverlay.classList.remove('show');
+            startScreen.classList.remove('hide');
         }
 
         function triggerGameOver() {
             gameState = 'GAMEOVER';
-            let finalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+            let finalSessionTime = ((accumulatedTime + (Date.now() - sessionStartTime)) / 1000).toFixed(2);
             
-            // Device native vibration fallback
             if (vibrationEnabled && navigator.vibrate) {
                 navigator.vibrate([200, 100, 200]);
             }
 
             triggerExplosion(canvas.width / 2, canvas.height / 2);
-
-            finalScore.innerText = `You survived: ${finalTime}s`;
+            finalScore.innerText = `You survived: ${finalSessionTime}s`;
             diffBadge.innerText = `DIFFICULTY: ${currentDifficulty.toUpperCase()}`;
             
-            // Dynamic theme update for badges
             if(currentDifficulty === 'easy') diffBadge.style.color = '#00ff66';
             else if(currentDifficulty === 'medium') diffBadge.style.color = '#ffaa00';
             else diffBadge.style.color = '#ff0055';
 
-            scoreBoard.style.display = 'none';
+            gameHud.style.display = 'none';
             gameOverScreen.classList.remove('hide');
         }
 
-        // --- TICKER LOOP MAPPING ---
+        // --- TICKER GRAPHICS LOOP ---
         function animate() {
             requestAnimationFrame(animate);
 
             let cx = canvas.width / 2;
             let cy = canvas.height / 2;
 
-            ctx.fillStyle = 'rgba(5, 5, 8, 0.25)';
+            ctx.fillStyle = 'rgba(3, 3, 5, 0.25)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Audio Beat System Emulation
-            beatTimer++;
-            let pulsePeriod = currentDifficulty === 'hard' ? 30 : 45;
+            if (gameState === 'PLAYING') {
+                beatTimer++;
+            }
             
-            if (pulseEnabled && beatTimer % pulsePeriod === 0) {
-                pulseScale = currentDifficulty === 'hard' ? 1.12 : 1.07;
-                rotationSpeed = -rotationSpeed * 1.02; // Reverse rhythm direction
+            let pulsePeriod = currentDifficulty === 'hard' ? 32 : 48;
+            if (pulseEnabled && beatTimer % pulsePeriod === 0 && gameState === 'PLAYING') {
+                pulseScale = currentDifficulty === 'hard' ? 1.14 : 1.08;
+                rotationSpeed = -rotationSpeed * 1.015; 
+                beatTimer++;
             } else {
                 pulseScale += (1 - pulseScale) * 0.08;
             }
-            globalRotation += rotationSpeed;
 
-            // Ambient background visual grids
+            if (gameState === 'PLAYING') {
+                globalRotation += rotationSpeed;
+            }
+
+            // Draw Ambient Geometric Grid
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(globalRotation * 0.25);
-            drawPolygon(0, 0, 280 * pulseScale, 6, 0, 'rgba(0, 243, 255, 0.03)', null, 1);
-            drawPolygon(0, 0, 480 * pulseScale, 6, 0, 'rgba(255, 0, 85, 0.02)', null, 1);
+            drawPolygon(0, 0, 280 * pulseScale, 6, 0, 'rgba(0, 243, 255, 0.035)', null, 1);
+            drawPolygon(0, 0, 500 * pulseScale, 6, 0, 'rgba(255, 0, 85, 0.02)', null, 1);
             ctx.restore();
 
             if (gameState === 'PLAYING') {
-                // Acceleration scale over time
-                gameSpeedFactor = 1 + ((Date.now() - startTime) / 18000);
-
-                let currentSurvivalTime = ((Date.now() - startTime) / 1000).toFixed(2);
-                scoreBoard.innerText = `TIME: ${currentSurvivalTime}s`;
+                let currentLiveTime = accumulatedTime + (Date.now() - sessionStartTime);
+                gameSpeedFactor = 1 + (currentLiveTime / 20000);
+                scoreBoard.innerText = `${(currentLiveTime / 1000).toFixed(2)}s`;
 
                 if (keys['a'] || keys['arrowleft']) player.angle -= player.speed;
                 if (keys['d'] || keys['arrowright']) player.angle += player.speed;
 
                 let cfg = difficultyConfig[currentDifficulty];
                 wallSpawnTimer++;
-                if (wallSpawnTimer >= Math.max(30, cfg.spawnInterval / gameSpeedFactor)) {
+                if (wallSpawnTimer >= Math.max(28, cfg.spawnInterval / gameSpeedFactor)) {
                     spawnPattern();
                     wallSpawnTimer = 0;
                 }
             }
 
-            // Draw Obstacles
+            // Draw & Update Walls
             for (let i = walls.length - 1; i >= 0; i--) {
                 let w = walls[i];
                 if (gameState === 'PLAYING') w.update();
@@ -585,28 +712,28 @@
                 if (w.distance < centerHexRadius) walls.splice(i, 1);
             }
 
-            // Draw central geometric architecture
+            // Center core polygon
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(globalRotation);
-            ctx.shadowBlur = 20;
+            ctx.shadowBlur = 22;
             ctx.shadowColor = '#00f3ff';
-            drawPolygon(0, 0, centerHexRadius * pulseScale, 6, 0, '#00f3ff', '#050508', 3);
+            drawPolygon(0, 0, centerHexRadius * pulseScale, 6, 0, '#00f3ff', '#030305', 3);
             ctx.restore();
 
-            // Draw Neon Spaceship Vector
-            if (gameState === 'PLAYING') {
+            // Draw Ship Vector
+            if (gameState === 'PLAYING' || gameState === 'PAUSED') {
                 let pX = cx + player.distance * Math.cos(player.angle);
                 let pY = cy + player.distance * Math.sin(player.angle);
 
                 ctx.save();
                 ctx.translate(pX, pY);
                 ctx.rotate(player.angle);
-                ctx.shadowBlur = 15;
+                ctx.shadowBlur = 18;
                 ctx.shadowColor = '#ff0055';
                 ctx.fillStyle = '#ff0055';
                 ctx.beginPath();
-                ctx.moveTo(player.size * 1.5, 0);
+                ctx.moveTo(player.size * 1.6, 0);
                 ctx.lineTo(-player.size, -player.size);
                 ctx.lineTo(-player.size, player.size);
                 ctx.closePath();
@@ -614,7 +741,7 @@
                 ctx.restore();
             }
 
-            // Particles Process
+            // Update explosion particles
             for (let i = particles.length - 1; i >= 0; i--) {
                 particles[i].update();
                 particles[i].draw();
@@ -622,29 +749,31 @@
             }
         }
 
-        // --- INTERACTION LAYERS BINDING ---
+        // HUD Live Buttons
+        pauseBtn.addEventListener('click', togglePause);
+        menuBtn.addEventListener('click', quitToHome);
         
-        // Menu Triggers
+        // Pause Window Buttons
+        resumeBtn.addEventListener('click', togglePause);
+        pauseHomeBtn.addEventListener('click', quitToHome);
+
+        // Menu View Navigations
         openSettingsBtn.addEventListener('click', () => {
             startScreen.classList.add('hide');
             settingsScreen.classList.remove('hide');
         });
 
         saveSettingsBtn.addEventListener('click', () => {
-            // Apply switches config
             vibrationEnabled = document.getElementById('vibrateToggle').checked;
             pulseEnabled = document.getElementById('pulseToggle').checked;
-            
             settingsScreen.classList.add('hide');
             startScreen.classList.remove('hide');
         });
 
-        backToMenuBtn.addEventListener('click', () => {
-            gameOverScreen.classList.add('hide');
-            startScreen.classList.remove('hide');
-        });
+        backToMenuBtn.addEventListener('click', quitToHome);
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
 
-        // Toggle Pill Buttons Selector for Difficulty Setup
         const diffButtons = document.querySelectorAll('.diff-btn');
         diffButtons.forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -654,10 +783,6 @@
             });
         });
 
-        startBtn.addEventListener('click', startGame);
-        restartBtn.addEventListener('click', startGame);
-
-        // Run engine loop
         animate();
     </script>
 </body>
