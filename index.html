@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Hexagon Rhythm</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: #050508;
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* UI Overlay */
+        .ui-layer {
+            position: absolute;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        #scoreBoard {
+            position: absolute;
+            top: 30px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00f3ff;
+            text-shadow: 0 0 10px #00f3ff, 0 0 20px #00f3ff;
+            font-family: monospace;
+        }
+
+        /* Start / Game Over Screen */
+        .screen {
+            background: rgba(5, 5, 8, 0.85);
+            border: 2px solid #ff0055;
+            box-shadow: 0 0 20px #ff0055, inset 0 0 15px rgba(255, 0, 85, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            pointer-events: auto;
+            max-width: 400px;
+            width: 90%;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+        }
+
+        .screen.hide {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ff0055;
+            text-shadow: 0 0 10px #ff0055;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        p {
+            color: #00f3ff;
+            text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .btn {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #00f3ff;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #00f3ff;
+            color: #050508;
+            box-shadow: 0 0 20px #00f3ff, 0 0 40px #00f3ff;
+        }
+
+        #gameOverScreen {
+            position: absolute;
+            border-color: #00f3ff;
+            box-shadow: 0 0 20px #00f3ff, inset 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+
+        #gameOverScreen h1 {
+            color: #00f3ff;
+            text-shadow: 0 0 10px #00f3ff;
+        }
+
+        #gameOverScreen .btn {
+            border-color: #ff0055;
+        }
+
+        #gameOverScreen .btn:hover {
+            background: #ff0055;
+            color: #fff;
+            box-shadow: 0 0 20px #ff0055, 0 0 40px #ff0055;
+        }
+        
+        .high-score {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="ui-layer">
+            <div id="scoreBoard" style="display: none;">TIME: 0.00s</div>
+
+            <div id="startScreen" class="screen">
+                <h1>Hexa Rhythm</h1>
+                <p>Avoid the collapsing walls.<br>Stay in the gaps!</p>
+                <button class="btn" id="startBtn">START GAME</button>
+                <div class="high-score">Controls: A/D or Left/Right Arrows</div>
+            </div>
+
+            <div id="gameOverScreen" class="screen hide">
+                <h1>GAME OVER</h1>
+                <p id="finalScore">You survived: 0.00s</p>
+                <button class="btn" id="restartBtn">TRY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const scoreBoard = document.getElementById('scoreBoard');
+        const finalScore = document.getElementById('finalScore');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // Game State Variables
+        let gameState = 'START'; // START, PLAYING, GAMEOVER
+        let score = 0;
+        let startTime = 0;
+        let keys = {};
+        
+        // Aesthetic & Motion Variables
+        let globalRotation = 0;
+        let rotationSpeed = 0.005;
+        let pulseScale = 1;
+        let pulseDirection = 1;
+        let beatTimer = 0;
+
+        // Player Config
+        const player = {
+            angle: 0, // In radians
+            distance: 45, // Distance from center
+            size: 8,
+            speed: 0.07, // Rotation speed
+            color: '#fff'
+        };
+
+        // Obstacles & Particles Arrays
+        let walls = [];
+        let particles = [];
+        
+        // Tuning parameters
+        const centerHexRadius = 30;
+        let wallSpawnTimer = 0;
+        let wallSpawnInterval = 90; // Frames between spawns
+        let baseWallSpeed = 2.5;
+        let gameSpeedFactor = 1;
+
+        // Resize Canvas
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Keyboard Inputs
+        window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; });
+        window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+        // Helper: Draw Regular Polygon
+        function drawPolygon(x, y, radius, sides, rotateAngle, strokeColor, fillColor, lineWidth = 2) {
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                let angle = rotateAngle + (i * 2 * Math.PI / sides);
+                let px = x + radius * Math.cos(angle);
+                let py = y + radius * Math.sin(angle);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            if (fillColor) {
+                ctx.fillStyle = fillColor;
+                ctx.fill();
+            }
+            if (strokeColor) {
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = lineWidth;
+                ctx.stroke();
+            }
+        }
+
+        // Particle Class
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 8;
+                this.vy = (Math.random() - 0.5) * 8;
+                this.radius = Math.random() * 3 + 2;
+                this.alpha = 1;
+                this.color = color;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= 0.02;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Wall Class
+        class Wall {
+            constructor(targetSide, distance = Math.max(canvas.width, canvas.height) * 0.8) {
+                this.targetSide = targetSide; // 0 to 5 for hexagon sides
+                this.distance = distance;     // Distance from center
+                this.thickness = 20;
+                this.color = Math.random() > 0.5 ? '#ff0055' : '#00f3ff';
+            }
+
+            update() {
+                this.distance -= baseWallSpeed * gameSpeedFactor;
+            }
+
+            draw(centerX, centerY) {
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(globalRotation);
+
+                // Calculate angles for the specific side
+                let angle1 = (this.targetSide * 2 * Math.PI / 6);
+                let angle2 = ((this.targetSide + 1) * 2 * Math.PI / 6);
+
+                let rInner = this.distance;
+                let rOuter = this.distance + this.thickness;
+
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = this.color;
+                ctx.strokeStyle = this.color;
+                ctx.fillStyle = this.color + '22'; // Translucent fill
+                ctx.lineWidth = 3;
+
+                ctx.beginPath();
+                ctx.moveTo(rInner * Math.cos(angle1), rInner * Math.sin(angle1));
+                ctx.lineTo(rOuter * Math.cos(angle1), rOuter * Math.sin(angle1));
+                ctx.lineTo(rOuter * Math.cos(angle2), rOuter * Math.sin(angle2));
+                ctx.lineTo(rInner * Math.cos(angle2), rInner * Math.sin(angle2));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            collidesWithPlayer(playerAngle, playerDist) {
+                // Adjust player angle relative to global rotation
+                let relativeAngle = (playerAngle - globalRotation) % (Math.PI * 2);
+                if (relativeAngle < 0) relativeAngle += Math.PI * 2;
+
+                // Find which side the player is currently on
+                let playerSide = Math.floor(relativeAngle / (Math.PI / 3)) % 6;
+
+                if (playerSide === this.targetSide) {
+                    // Check if wall is touching the player distance
+                    if (playerDist >= this.distance && playerDist <= (this.distance + this.thickness)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        // Spawn logic for creating clean gaps
+        function spawnWallPattern() {
+            let patternType = Math.floor(Math.random() * 3);
+            let excludedSide = Math.floor(Math.random() * 6);
+
+            if (patternType === 0) {
+                // 5 walls, exactly 1 gap
+                for (let i = 0; i < 6; i++) {
+                    if (i !== excludedSide) walls.push(new Wall(i));
+                }
+            } else if (patternType === 1) {
+                // Alternating sides
+                let side1 = Math.floor(Math.random() * 3);
+                walls.push(new Wall(side1));
+                walls.push(new Wall(side1 + 3));
+            } else {
+                // Multi-gaps
+                for (let i = 0; i < 6; i++) {
+                    if (i !== excludedSide && i !== (excludedSide + 3) % 6) {
+                        walls.push(new Wall(i));
+                    }
+                }
+            }
+        }
+
+        function createExplosion(x, y, color) {
+            for (let i = 0; i < 40; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        // Reset/Init Game
+        function startGame() {
+            gameState = 'PLAYING';
+            score = 0;
+            startTime = Date.now();
+            walls = [];
+            particles = [];
+            globalRotation = 0;
+            gameSpeedFactor = 1;
+            player.angle = 0;
+            
+            startScreen.classList.add('hide');
+            gameOverScreen.classList.add('hide');
+            scoreBoard.style.display = 'block';
+        }
+
+        function triggerGameOver() {
+            gameState = 'GAMEOVER';
+            let finalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+            finalScore.innerText = `You survived: ${finalTime}s`;
+            
+            // Center Hexagon blast effect
+            createExplosion(canvas.width / 2, canvas.height / 2, '#ff0055');
+            createExplosion(canvas.width / 2, canvas.height / 2, '#00f3ff');
+
+            scoreBoard.style.display = 'none';
+            gameOverScreen.classList.remove('hide');
+        }
+
+        // --- MAIN GAME LOOP ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            let cx = canvas.width / 2;
+            let cy = canvas.height / 2;
+
+            // 1. Background clearing with slight trail for motion blur
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Rhythm Pulse & Camera Rotation Effect
+            beatTimer++;
+            if (beatTimer % 40 === 0) {
+                pulseScale = 1.08; // Pulse up
+                rotationSpeed = -rotationSpeed * 1.05; // Change rotation direction dynamically on beat
+                if(Math.abs(rotationSpeed) > 0.02) rotationSpeed = 0.008 * Math.sign(rotationSpeed);
+            } else {
+                pulseScale += (1 - pulseScale) * 0.1; // Smoothly return to normal scale
+            }
+            globalRotation += rotationSpeed;
+
+            // 3. Draw Cyberpunk Ambient Background Grid
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(globalRotation * 0.3);
+            drawPolygon(0, 0, 300 * pulseScale, 6, 0, 'rgba(0, 243, 255, 0.03)', null, 1);
+            drawPolygon(0, 0, 500 * pulseScale, 6, 0, 'rgba(255, 0, 85, 0.02)', null, 1);
+            ctx.restore();
+
+            if (gameState === 'PLAYING') {
+                // Game Speed Increment over time
+                gameSpeedFactor = 1 + ((Date.now() - startTime) / 15000); 
+
+                // Track Score
+                let currentSurvivalTime = ((Date.now() - startTime) / 1000).toFixed(2);
+                scoreBoard.innerText = `TIME: ${currentSurvivalTime}s`;
+
+                // Handle Input Controls
+                if (keys['a'] || keys['arrowleft']) player.angle -= player.speed;
+                if (keys['d'] || keys['arrowright']) player.angle += player.speed;
+
+                // Handle Spawning
+                wallSpawnTimer++;
+                if (wallSpawnTimer >= Math.max(45, wallSpawnInterval / gameSpeedFactor)) {
+                    spawnWallPattern();
+                    wallSpawnTimer = 0;
+                }
+            }
+
+            // 4. Update and Render Walls
+            for (let i = walls.length - 1; i >= 0; i--) {
+                let w = walls[i];
+                if (gameState === 'PLAYING') w.update();
+                w.draw(cx, cy);
+
+                // Collision Detection
+                if (gameState === 'PLAYING' && w.collidesWithPlayer(player.angle, player.distance)) {
+                    triggerGameOver();
+                }
+
+                // Remove old center-collapsed walls
+                if (w.distance < centerHexRadius) {
+                    walls.splice(i, 1);
+                }
+            }
+
+            // 5. Draw Central Neon Hexagon Core
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(globalRotation);
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = '#00f3ff';
+            drawPolygon(0, 0, centerHexRadius * pulseScale, 6, 0, '#00f3ff', '#050508', 3);
+            ctx.restore();
+
+            // 6. Draw Player Indicator (Trigonometric Position)
+            if (gameState === 'PLAYING') {
+                let pX = cx + player.distance * Math.cos(player.angle);
+                let pY = cy + player.distance * Math.sin(player.angle);
+
+                ctx.save();
+                ctx.translate(pX, pY);
+                ctx.rotate(player.angle); // Align player orientation facing the center
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = '#ff0055';
+                
+                // Triangle ship vector
+                ctx.fillStyle = '#ff0055';
+                ctx.beginPath();
+                ctx.moveTo(player.size * 1.5, 0);
+                ctx.lineTo(-player.size, -player.size);
+                ctx.lineTo(-player.size, player.size);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 7. Render Particle Blasts
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].alpha <= 0) particles.splice(i, 1);
+            }
+        }
+
+        // Event Listeners for Buttons
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        // Start animation loop
+        animate();
+    </script>
+</body>
+</html>
